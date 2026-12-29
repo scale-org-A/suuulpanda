@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="co.shop.product.service.ProductMapper">
+
+	<!-- 상품 조회 /전체/Kind/ (이진)-->
+	<select id="getProducts"
+		resultType="co.shop.product.service.ProductVO" parameterType="map">
+		SELECT *
+		FROM(
+		SELECT ROWNUM rn, b.*
+		FROM (SELECT * FROM product
+		<where>
+        <if test="productKind != null and productKind != '전체'">
+            AND product_kind = #{productKind}
+        </if>
+        </where>
+        <if test="productPrice == 2">
+        	ORDER BY product_price DESC
+        </if>
+        <if test="productPrice == 3">
+        	ORDER BY product_price 
+        </if>
+        
+        <if test= "productPrice == 0">
+        	ORDER BY product_date DESC
+        </if>
+        <if test="productPrice == 1">
+        	ORDER BY product_date DESC
+        </if>)
+        b)
+        WHERE rn BETWEEN ((#{page}-1) * 9) +1
+			AND (#{page} * 9)
+    
+		
+	</select>
+	
+	<select id="productSelectMax">
+		SELECT count(*)
+		FROM (SELECT *
+				FROM product
+		<where>
+        <if test="productKind != null and productKind != '전체'">
+            AND product_kind = #{productKind}
+        </if>
+        </where>
+        <if test="productPrice == 2">
+        	ORDER BY product_price DESC
+        </if>
+        <if test="productPrice == 3">
+        	ORDER BY product_price 
+        </if>
+        
+        <if test= "productPrice == 0">
+        	ORDER BY product_date DESC
+        </if>
+        <if test="productPrice == 1">
+        	ORDER BY product_date DESC
+        </if>
+        )
+        
+	</select>
+
+<!-- 전체 상품 조회  by관리자 ID순으로 오름차순-->
+	<select id="getAllProductsMng" resultType="co.shop.product.service.ProductVO">
+		SELECT * FROM product
+		ORDER BY product_ID
+		
+	</select>
+
+
+		
+	
+	
+	<!-- 상품 상세 조회 (이진)-->
+	<select id="productSelect" resultType="co.shop.product.service.ProductVO">
+		SELECT	*
+		FROM	product
+		WHERE	product_id = #{productId}
+	</select>
+	
+	<select id="productIdSelect">
+		SELECT product_id FROM product
+		WHERE product_name = #{productName}
+	</select>
+	
+	<!-- 상품 등록 (이진)-->
+	<insert id="productInsert" parameterType="co.shop.product.service.ProductVO">
+		INSERT INTO product
+		VALUES(#{productId}, #{productName}, #{productKind}, #{productImg}, #{productImgPath}, #{productPrice}, sysdate,
+			#{productTaste}, #{productSparkling}, #{productABV})
+	</insert>
+	
+	
+	<!--  상품 업데이트 -->
+	<update id="productUpdate" 
+	parameterType="co.shop.product.service.ProductVO">
+	UPDATE PRODUCT
+	<set> 
+		
+		product_Id = #{productId},
+        product_Name=#{productName},
+        product_Kind=#{productKind},
+          
+        <if test="productImg != null">
+            product_Img = #{productImg},
+        </if>     
+ <!--  
+        product_Img = #{productImg},
+ -->
+        product_Img_Path=#{productImgPath},
+        product_Price=#{productPrice},
+        product_Date=#{productDate},
+        product_Taste=#{productTaste},
+        product_Sparkling=#{productSparkling},
+        product_ABV=#{productABV},
+     <!--    product_Sale=#{productSale},
+        product_Sale_Percent=#{productSalePercent},
+        product_Sale_Price=#{productSalePrice} -->
+		</set> 
+		WHERE PRODUCT_ID = #{productId}
+		
+		
+	</update>
+	
+	
+	<!--  상품 삭제 -->
+	<delete id="productDelete" parameterType="co.shop.product.service.ProductVO">
+	DELETE FROM PRODUCT
+		WHERE PRODUCT_ID = #{productId}
+	</delete>
+	
+<!-- 	
+	 특가상품리스트 
+	<select id="getProductSaleList" resultType="co.shop.product.service.ProductVO">
+    	SELECT * FROM product
+    	WHERE product_Sale = 'Y'
+    	ORDER BY product_date DESC
+	</select> -->
+	
+	
+	<!-- 상품 전체 검색 (이진)-->
+	<select id="searchProductsName" resultType="co.shop.product.service.ProductVO">
+	  SELECT	*
+	  FROM	product
+	  WHERE product_name LIKE '%' || #{keyword} || '%'
+	</select>
+
+
+	<!-- 술추천조회 -->
+	<select id="recommendResult" resultType="co.shop.product.service.ProductVO">
+		SELECT * FROM product
+		WHERE product_kind = #{productKind} 
+		AND product_taste = #{productTaste} 
+		AND product_sparkling = #{productSparkling}
+	</select>
+</mapper>
